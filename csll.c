@@ -1,0 +1,132 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+// Node structure
+struct node {
+    int data;
+    struct node *next;
+};
+
+// Insert at beginning
+struct node* insert_begin(struct node *start, int data) {
+    struct node *temp, *curr;
+
+    temp = (struct node*)malloc(sizeof(struct node));
+    temp->data = data;
+
+    if (start == NULL) {
+        temp->next = temp;
+        start = temp;
+        return start;
+    }
+
+    curr = start;
+    while (curr->next != start)
+        curr = curr->next;
+
+    temp->next = start;
+    curr->next = temp;
+    start = temp;
+
+    return start;
+}
+
+// Insert at end
+struct node* insert_end(struct node *start, int data) {
+    struct node *temp, *curr;
+
+    temp = (struct node*)malloc(sizeof(struct node));
+    temp->data = data;
+
+    if (start == NULL) {
+        temp->next = temp;
+        start = temp;
+        return start;
+    }
+
+    curr = start;
+    while (curr->next != start)
+        curr = curr->next;
+
+    curr->next = temp;
+    temp->next = start;
+
+    return start;
+}
+
+// Delete a node
+struct node* delete_node(struct node *start, int key) {
+    struct node *curr = start, *prev = NULL;
+
+    if (start == NULL)
+        return start;
+
+    // Single node case
+    if (start->data == key && start->next == start) {
+        free(start);
+        return NULL;
+    }
+
+    // If first node is to be deleted
+    if (start->data == key) {
+        curr = start;
+        while (curr->next != start)
+            curr = curr->next;
+
+        curr->next = start->next;
+        free(start);
+        start = curr->next;
+        return start;
+    }
+
+    prev = start;
+    curr = start->next;
+
+    while (curr != start && curr->data != key) {
+        prev = curr;
+        curr = curr->next;
+    }
+
+    if (curr == start) {
+        printf("Element not found\n");
+        return start;
+    }
+
+    prev->next = curr->next;
+    free(curr);
+    return start;
+}
+
+// Display list
+void display(struct node *start) {
+    struct node *curr = start;
+    if (start == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+
+    do {
+        printf("%d -> ", curr->data);
+        curr = curr->next;
+    } while (curr != start);
+    printf("(back to start)\n");
+}
+
+// -------- Main Program --------
+int main() {
+    struct node *start = NULL;
+
+    start = insert_end(start, 10);
+    start = insert_end(start, 20);
+    start = insert_end(start, 30);
+    start = insert_begin(start, 5);
+
+    printf("Circular Linked List:\n");
+    display(start);
+
+    start = delete_node(start, 20);
+    printf("After deleting 20:\n");
+    display(start);
+
+    return 0;
+}
